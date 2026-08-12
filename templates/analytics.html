@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Analytics{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-brain me-2"></i>Analytics & Intelligence</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <!-- Health Score -->
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-heartbeat me-2"></i>Financial Health Score</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="health-score-circle" style="background: {{ analysis.health_score.color if analysis.health_score.color != 'gray' else '#9E9E9E' }};">
+                                {{ analysis.health_score.score }}
+                            </div>
+                            <h4 class="mt-2">{{ analysis.health_score.rating }}</h4>
+                            <small class="text-muted">/ {{ analysis.health_score.max_score }}</small>
+                        </div>
+                        <div class="col-md-8">
+                            <h5>Score Breakdown</h5>
+                            {% for factor_name, factor_data in analysis.health_score.factors.items() %}
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <span>{{ factor_name.replace('_', ' ').title() }}</span>
+                                    <span>{{ factor_data.score }}/{{ factor_data.max }} ({{ factor_data.value }})</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar" style="width: {{ (factor_data.score / factor_data.max * 100) if factor_data.max > 0 else 0 }}%;"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <div class="mt-3">
+                                <h6>Details</h6>
+                                <ul class="small">
+                                    {% for detail in analysis.health_score.details %}
+                                    <li>{{ detail }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            {% if ai_insights %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-robot me-2"></i>AI-Powered Insights</div>
+                <div class="card-body">
+                    <div class="alert alert-{{ 'success' if ai_insights.get('overall_assessment', {}).get('status') == 'healthy' else 'warning' if ai_insights.get('overall_assessment', {}).get('status') == 'moderate' else 'danger' }}">
+                        <strong>{{ ai_insights.get('overall_assessment', {}).get('message', '') }}</strong>
+                    </div>
+
+                    {% if ai_insights.get('spending_patterns', {}).get('patterns') %}
+                    <h6>Spending Patterns</h6>
+                    <ul>
+                        {% for pattern in ai_insights.spending_patterns.patterns %}
+                        <li class="text-{{ 'success' if pattern.severity == 'positive' else 'warning' if pattern.severity == 'info' else 'danger' }}">
+                            {{ pattern.message }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+
+                    {% if ai_insights.get('anomalies', {}).get('anomalies') %}
+                    <h6>Financial Anomalies</h6>
+                    <ul>
+                        {% for anomaly in ai_insights.anomalies.anomalies %}
+                        <li class="text-danger">
+                            <strong>{{ anomaly.message }}</strong><br>
+                            <small>Recommendation: {{ anomaly.recommendation }}</small>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Spending Analysis -->
+            {% if analysis.spending_analysis %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-chart-bar me-2"></i>Spending Analysis</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Category Breakdown</h6>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Total</th>
+                                        <th>Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cat, total, count in analysis.spending_analysis.category_breakdown %}
+                                    <tr>
+                                        <td><span class="badge bg-info">{{ cat }}</span></td>
+                                        <td>₹{{ "%.2f"|format(total) }}</td>
+                                        <td>{{ count }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Monthly Trend</h6>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Spending</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for month, total in analysis.spending_analysis.monthly_trend %}
+                                    <tr>
+                                        <td>{{ month }}</td>
+                                        <td>₹{{ "%.2f"|format(total) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Investment Insights -->
+            {% if analysis.investment_insights %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-chart-line me-2"></i>Investment Insights</div>
+                <div class="card-body">
+                    <p><strong>Total Invested:</strong> ₹{{ "%.2f"|format(analysis.investment_insights.total_invested) }}</p>
+                    <p><strong>Current Value:</strong> ₹{{ "%.2f"|format(analysis.investment_insights.current_value) }}</p>
+                    <p><strong>Profit/Loss:</strong> <span class="{{ 'text-success' if analysis.investment_insights.profit_loss >= 0 else 'text-danger' }}">₹{{ "%.2f"|format(analysis.investment_insights.profit_loss) }}</span></p>
+                    <p><strong>ROI:</strong>
+    <span class="{{ 'text-success' if analysis.investment_insights.get('roi', 0) >= 0 else 'text-danger' }}">
+        {{ "%.2f"|format(analysis.investment_insights.get('roi', 0)) }}%
+    </span>
+</p>
+                    {% if analysis.investment_insights.insights %}
+                    <ul>
+                        {% for insight in analysis.investment_insights.insights %}
+                        <li>{{ insight.message }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

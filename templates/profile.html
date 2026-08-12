@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Profile{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user me-2"></i>My Profile</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-id-card me-2"></i>Profile Information</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('profile') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" value="{{ user['name'] if user else '' }}" disabled>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="{{ user['email'] if user else '' }}" disabled>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" name="phone" value="{{ user['phone'] if user and user['phone'] else '' }}" placeholder="Enter Phone Number">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="text" class="form-control" name="dob" value="{{ user['dob'] if user and user['dob'] else '' }}" placeholder="DD/MM/YYYY">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Profession</label>
+                                <select class="form-select" name="profession">
+                                    <option value="Student" {{ 'selected' if user and user['profession'] == 'Student' }}>Student</option>
+                                    <option value="Employee" {{ 'selected' if user and user['profession'] == 'Employee' }}>Employee</option>
+                                    <option value="Business" {{ 'selected' if user and user['profession'] == 'Business' }}>Business</option>
+                                    <option value="Freelancer" {{ 'selected' if user and user['profession'] == 'Freelancer' }}>Freelancer</option>
+                                    <option value="Other" {{ 'selected' if user and user['profession'] == 'Other' }}>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Monthly Income</label>
+                                <input type="number" class="form-control" name="monthly_income" value="{{ user['monthly_income'] if user and user['monthly_income'] else '' }}" placeholder="Enter Monthly Income">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Income Source</label>
+                                <select class="form-select" name="income_source">
+                                    <option value="Salary" {{ 'selected' if user and user['income_source'] == 'Salary' }}>Salary</option>
+                                    <option value="Business" {{ 'selected' if user and user['income_source'] == 'Business' }}>Business</option>
+                                    <option value="Internship" {{ 'selected' if user and user['income_source'] == 'Internship' }}>Internship</option>
+                                    <option value="Scholarship" {{ 'selected' if user and user['income_source'] == 'Scholarship' }}>Scholarship</option>
+                                    <option value="Freelancing" {{ 'selected' if user and user['income_source'] == 'Freelancing' }}>Freelancing</option>
+                                    <option value="Pocket Money" {{ 'selected' if user and user['income_source'] == 'Pocket Money' }}>Pocket Money</option>
+                                    <option value="Other" {{ 'selected' if user and user['income_source'] == 'Other' }}>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Financial Goal</label>
+                                <input type="text" class="form-control" name="financial_goal" value="{{ user['financial_goal'] if user and user['financial_goal'] else '' }}" placeholder="Example: Buy Laptop">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Risk Profile</label>
+                                <select class="form-select" name="risk_profile">
+                                    <option value="Low" {{ 'selected' if user and user['risk_profile'] == 'Low' }}>Low</option>
+                                    <option value="Medium" {{ 'selected' if user and user['risk_profile'] == 'Medium' }}>Medium</option>
+                                    <option value="High" {{ 'selected' if user and user['risk_profile'] == 'High' }}>High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Preferred Currency</label>
+                                <select class="form-select" name="currency">
+                                    <option value="INR" {{ 'selected' if user and user['currency'] == 'INR' }}>INR</option>
+                                    <option value="USD" {{ 'selected' if user and user['currency'] == 'USD' }}>USD</option>
+                                    <option value="EUR" {{ 'selected' if user and user['currency'] == 'EUR' }}>EUR</option>
+                                    <option value="GBP" {{ 'selected' if user and user['currency'] == 'GBP' }}>GBP</option>
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-success btn-lg"><i class="fas fa-save me-2"></i>Save Profile</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

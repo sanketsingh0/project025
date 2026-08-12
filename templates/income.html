@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Income{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-wallet me-2"></i>Income Management</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-plus-circle me-2"></i>Add Income</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('income') }}">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Income Source</label>
+                                <select class="form-select" name="source" required>
+                                    <option value="Salary">Salary</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Freelancing">Freelancing</option>
+                                    <option value="Scholarship">Scholarship</option>
+                                    <option value="Pocket Money">Pocket Money</option>
+                                    <option value="Interest">Interest</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Amount</label>
+                                <input type="number" step="0.01" class="form-control" name="amount" placeholder="Enter Amount" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Income Date</label>
+                                <input type="date" class="form-control" name="income_date" id="income_date" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Recurring</label>
+                                <select class="form-select" name="is_recurring">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Description</label>
+                                <input type="text" class="form-control" name="description" placeholder="Description">
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-success"><i class="fas fa-plus me-2"></i>Add Income</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-history me-2"></i>Income History</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Source</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                    <th>Date</th>
+                                    <th>Recurring</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in income_records %}
+                                <tr>
+                                    <td>{{ record['income_id'] }}</td>
+                                    <td>{{ record['source'] }}</td>
+                                    <td class="text-success fw-bold">₹{{ "%.2f"|format(record['amount']) }}</td>
+                                    <td>{{ record['description'] or '-' }}</td>
+                                    <td>{{ record['income_date'] }}</td>
+                                    <td><span class="badge bg-{{ 'success' if record['is_recurring'] == 'Yes' else 'secondary' }}">{{ record['is_recurring'] }}</span></td>
+                                    <td>
+                                        <a href="{{ url_for('delete_income', income_id=record['income_id']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this income record?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="7" class="text-center text-muted">No income records found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0');
+    var yyyy = today.getFullYear();
+    document.getElementById('income_date').value = yyyy + '-' + mm + '-' + dd;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Goals{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-bullseye me-2"></i>Financial Goal Planning</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-plus-circle me-2"></i>Add Goal</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('goals') }}">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Goal Name</label>
+                                <input type="text" class="form-control" name="goal_name" placeholder="Example: Buy Laptop" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Target Amount</label>
+                                <input type="number" step="0.01" class="form-control" name="target_amount" placeholder="Target" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Saved Amount</label>
+                                <input type="number" step="0.01" class="form-control" name="saved_amount" placeholder="Saved" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Target Date</label>
+                                <input type="date" class="form-control" name="target_date">
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" name="priority">
+                                    <option value="High">High</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Goal</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-history me-2"></i>Goal History</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Goal</th>
+                                    <th>Target</th>
+                                    <th>Saved</th>
+                                    <th>Remaining</th>
+                                    <th>Progress</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in goal_records %}
+                                <tr>
+                                    <td>{{ record['goal_id'] }}</td>
+                                    <td>{{ record['goal_name'] }}</td>
+                                    <td>₹{{ "%.2f"|format(record['target_amount']) }}</td>
+                                    <td class="text-success">₹{{ "%.2f"|format(record['saved_amount']) }}</td>
+                                    <td>₹{{ "%.2f"|format(record['remaining']) }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {{ 'bg-success' if record['progress'] >= 75 else 'bg-warning' if record['progress'] >= 40 else 'bg-danger' }}" style="width: {{ record['progress'] }}%;">
+                                                {{ record['progress'] }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-{{ 'danger' if record['priority'] == 'High' else 'warning' if record['priority'] == 'Medium' else 'secondary' }}">{{ record['priority'] }}</span></td>
+                                    <td><span class="badge bg-{{ 'success' if record['status'] == 'Achieved' else 'info' }}">{{ record['status'] }}</span></td>
+                                    <td>
+                                        <a href="{{ url_for('delete_goal', goal_id=record['goal_id']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this goal?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="9" class="text-center text-muted">No goals found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

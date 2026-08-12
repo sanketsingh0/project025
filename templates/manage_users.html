@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Manage Users{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('manage_users') }}"><i class="fas fa-users-cog"></i>Manage Users</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-users-cog me-2"></i>Manage Users</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-search me-2"></i>Search Users</div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('manage_users') }}">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Search by Name or Email">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-search me-2"></i>Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-users me-2"></i>All Users</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Last Login</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>{{ user['name'] }}</td>
+                                    <td>{{ user['email'] }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'danger' if user['role'] == 'admin' else 'primary' }}">
+                                            {{ user['role'] }}
+                                        </span>
+                                    </td>
+                                    <td>{{ user['last_login'] or 'Never' }}</td>
+                                    <td>{{ user['created_at'] or '-' }}</td>
+                                    <td>
+                                        <a href="{{ url_for('change_role', email=user['email']) }}" class="btn btn-warning btn-sm" onclick="return confirm('Change role for {{ user['email'] }}?')">
+                                            <i class="fas fa-exchange-alt me-1"></i>Change Role
+                                        </a>
+                                        {% if user['email'] != session['user_email'] and user['role'] != 'admin' %}
+                                        <a href="{{ url_for('delete_user', email=user['email']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete user {{ user['email'] }}?')">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="6" class="text-center text-muted">No users found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Reports{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-file-alt me-2"></i>Reports Dashboard</h2>
+                <div>
+                    <a href="{{ url_for('export_pdf') }}" class="btn btn-danger"><i class="fas fa-file-pdf me-2"></i>Export PDF</a>
+                    <a href="{{ url_for('export_excel') }}" class="btn btn-success"><i class="fas fa-file-excel me-2"></i>Export Excel</a>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: #2E7D32;">
+                        <div class="label">💰 Total Income</div>
+                        <div class="value">₹{{ "%.2f"|format(summary.total_income) }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: #C62828;">
+                        <div class="label">💸 Total Expenses</div>
+                        <div class="value">₹{{ "%.2f"|format(summary.total_expenses) }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: #1565C0;">
+                        <div class="label">📈 Balance</div>
+                        <div class="value">₹{{ "%.2f"|format(summary.balance) }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: #6A1B9A;">
+                        <div class="label">📊 Investments</div>
+                        <div class="value">₹{{ "%.2f"|format(summary.investment_value) }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Score -->
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-heartbeat me-2"></i>Financial Health</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="health-score-circle" style="background: {{ health.color if health.color != 'gray' else '#9E9E9E' }};">
+                                {{ health.score }}
+                            </div>
+                            <h5 class="mt-2">{{ health.rating }}</h5>
+                        </div>
+                        <div class="col-md-9">
+                            <h6>Details</h6>
+                            <ul>
+                                {% for detail in health.details %}
+                                <li>{{ detail }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spending Analysis -->
+            {% if spending %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-chart-pie me-2"></i>Spending by Category</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Total Spent</th>
+                                    <th>Months Analyzed</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat, total, count in spending.category_breakdown %}
+                                <tr>
+                                    <td><span class="badge bg-info">{{ cat }}</span></td>
+                                    <td>₹{{ "%.2f"|format(total) }}</td>
+                                    <td>{{ spending.months_analyzed }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Budget Recommendations -->
+            {% if budget_recs %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-bullseye me-2"></i>Budget Recommendations</div>
+                <div class="card-body">
+                    <p><strong>Monthly Income:</strong> ₹{{ "%.2f"|format(budget_recs.monthly_income) }}</p>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Bucket</th>
+                                    <th>Recommended %</th>
+                                    <th>Recommended Amount</th>
+                                    <th>Current Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rec in budget_recs.recommendations %}
+                                <tr>
+                                    <td>{{ rec.bucket }}</td>
+                                    <td>{{ rec.recommended_percentage }}%</td>
+                                    <td>₹{{ "%.2f"|format(rec.recommended_amount) }}</td>
+                                    <td>₹{{ "%.2f"|format(rec.current_amount) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Investment Insights -->
+            {% if investment %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-chart-line me-2"></i>Investment Performance</div>
+                <div class="card-body">
+                    <p><strong>Total Invested:</strong> ₹{{ "%.2f"|format(investment.total_invested) }}</p>
+                    <p><strong>Current Value:</strong> ₹{{ "%.2f"|format(investment.current_value) }}</p>
+                    <p><strong>Profit/Loss:</strong>
+                        <span class="{{ 'text-success' if investment.profit_loss >= 0 else 'text-danger' }} fw-bold">
+                            ₹{{ "%.2f"|format(investment.profit_loss) }}
+                        </span>
+                    </p>
+                    <p><strong>ROI:</strong>
+                        <span class="{{ 'text-success' if investment.get('roi', 0) >= 0 else 'text-danger' }} fw-bold">
+                            {{ "%.2f"|format(investment.get('roi', 0)) }}%
+                        </span>
+                    </p>
+                    {% if investment.insights %}
+                    <h6>Insights</h6>
+                    <ul>
+                        {% for insight in investment.insights %}
+                        <li>{{ insight.message }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

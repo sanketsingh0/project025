@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Alert Settings{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-cog me-2"></i>Alert & Notification Settings</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-bell me-2"></i>Notification Preferences</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('alert_settings') }}">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="budget_alerts" name="budget_alerts" {{ 'checked' if settings['budget_alerts'] }}>
+                            <label class="form-check-label fw-bold" for="budget_alerts">💵 Budget Alerts</label>
+                            <div class="text-muted small">Get notified when you approach or exceed budget limits</div>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="investment_alerts" name="investment_alerts" {{ 'checked' if settings['investment_alerts'] }}>
+                            <label class="form-check-label fw-bold" for="investment_alerts">📈 Investment Alerts</label>
+                            <div class="text-muted small">Get notified about significant investment price changes</div>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="goal_reminders" name="goal_reminders" {{ 'checked' if settings['goal_reminders'] }}>
+                            <label class="form-check-label fw-bold" for="goal_reminders">🎯 Goal Reminders</label>
+                            <div class="text-muted small">Get reminders for goal milestones and approaching deadlines</div>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="monthly_summary" name="monthly_summary" {{ 'checked' if settings['monthly_summary'] }}>
+                            <label class="form-check-label fw-bold" for="monthly_summary">📊 Monthly Summary</label>
+                            <div class="text-muted small">Receive a monthly financial summary report</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Alert Threshold (%)</label>
+                            <input type="number" class="form-control w-25" name="budget_threshold" value="{{ settings['budget_threshold'] }}" min="1" max="100">
+                            <small class="text-muted">Alert when budget usage exceeds this percentage</small>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg"><i class="fas fa-save me-2"></i>Save Settings</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

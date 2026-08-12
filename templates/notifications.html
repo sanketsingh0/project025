@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Notifications{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-bell me-2"></i>Notification Center</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <h5>Unread: <span class="badge bg-danger">{{ unread }}</span></h5>
+                <div>
+                    <a href="{{ url_for('run_checks') }}" class="btn btn-warning btn-sm"><i class="fas fa-sync me-1"></i>Run Alert Checks</a>
+                    <a href="{{ url_for('mark_all_read_route') }}" class="btn btn-success btn-sm"><i class="fas fa-check-double me-1"></i>Mark All Read</a>
+                </div>
+            </div>
+
+            {% for notif in notifications %}
+            <div class="card mb-2 {{ 'border-start border-4 border-warning' if not notif['is_read'] else '' }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mb-1">
+                            {% if notif['type'] == 'budget_warning' or notif['type'] == 'budget_exceeded' %}
+                            <span class="badge bg-warning me-1">Budget</span>
+                            {% elif notif['type'] == 'investment_alert' %}
+                            <span class="badge bg-info me-1">Investment</span>
+                            {% elif 'milestone' in notif['type'] or 'achieved' in notif['type'] %}
+                            <span class="badge bg-success me-1">Goal</span>
+                            {% elif notif['type'] == 'monthly_summary' %}
+                            <span class="badge bg-primary me-1">Summary</span>
+                            {% else %}
+                            <span class="badge bg-secondary me-1">Info</span>
+                            {% endif %}
+                            {{ notif['title'] }}
+                        </h6>
+                        <small class="text-muted">{{ notif['created_at'] }}</small>
+                    </div>
+                    <p class="mb-2 text-muted">{{ notif['message'] }}</p>
+                    <div class="text-end">
+                        {% if not notif['is_read'] %}
+                        <a href="{{ url_for('mark_read', notification_id=notif['id']) }}" class="btn btn-primary btn-sm"><i class="fas fa-check me-1"></i>Mark Read</a>
+                        {% endif %}
+                        <a href="{{ url_for('delete_notification_route', notification_id=notif['id']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this notification?')"><i class="fas fa-trash me-1"></i>Delete</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center text-muted py-5">
+                    <i class="fas fa-bell-slash fa-3x mb-3 d-block"></i>
+                    No notifications yet
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Investments{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar">
+            <div class="brand">🏦 FinSight<small>Finance Intelligence</small></div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('income') }}"><i class="fas fa-wallet"></i>Income</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('expenses') }}"><i class="fas fa-receipt"></i>Expenses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets') }}"><i class="fas fa-chart-pie"></i>Budgets</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('investments') }}"><i class="fas fa-chart-line"></i>Investments</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('goals') }}"><i class="fas fa-bullseye"></i>Goals</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-brain"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}"><i class="fas fa-user"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('alert_settings') }}"><i class="fas fa-cog"></i>Alert Settings</a></li>
+            </ul>
+            <div class="mt-auto p-3"><a href="{{ url_for('logout') }}" class="btn btn-danger w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></div>
+        </div>
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-line me-2"></i>Investment Portfolio</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-plus-circle me-2"></i>Add Investment</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('investments') }}">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Investment Type</label>
+                                <select class="form-select" name="investment_type">
+                                    <option value="Stock">Stock</option>
+                                    <option value="Mutual Fund">Mutual Fund</option>
+                                    <option value="ETF">ETF</option>
+                                    <option value="Bond">Bond</option>
+                                    <option value="Gold">Gold</option>
+                                    <option value="Cryptocurrency">Cryptocurrency</option>
+                                    <option value="Fixed Deposit">Fixed Deposit</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Investment Name</label>
+                                <input type="text" class="form-control" name="investment_name" placeholder="Example: TCS" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" step="0.01" class="form-control" name="quantity" placeholder="Quantity" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Buy Price</label>
+                                <input type="number" step="0.01" class="form-control" name="buy_price" placeholder="Buy Price" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Current Price</label>
+                                <input type="number" step="0.01" class="form-control" name="current_price" placeholder="Current Price" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Purchase Date</label>
+                                <input type="date" class="form-control" name="purchase_date">
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-success"><i class="fas fa-plus me-2"></i>Add Investment</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-history me-2"></i>Investment History</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Name</th>
+                                    <th>Qty</th>
+                                    <th>Buy Price</th>
+                                    <th>Current Price</th>
+                                    <th>Current Value</th>
+                                    <th>Profit/Loss</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in investment_records %}
+                                <tr>
+                                    <td>{{ record['investment_id'] }}</td>
+                                    <td><span class="badge bg-info">{{ record['investment_type'] }}</span></td>
+                                    <td>{{ record['investment_name'] }}</td>
+                                    <td>{{ record['quantity'] }}</td>
+                                    <td>₹{{ "%.2f"|format(record['buy_price']) }}</td>
+                                    <td>₹{{ "%.2f"|format(record['current_price']) }}</td>
+                                    <td class="fw-bold">₹{{ "%.2f"|format(record['current_value']) }}</td>
+                                    <td class="{{ 'text-success' if record['profit_loss'] >= 0 else 'text-danger' }} fw-bold">
+                                        ₹{{ "%.2f"|format(record['profit_loss']) }}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('delete_investment', investment_id=record['investment_id']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this investment?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="9" class="text-center text-muted">No investments found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

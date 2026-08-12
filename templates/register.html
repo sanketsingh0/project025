@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}FinSight - Register{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card auth-card">
+                <div class="card-header">
+                    <h3 class="mb-0"><i class="fas fa-user-plus me-2"></i>USER REGISTRATION</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('register') }}">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password" required onkeyup="checkStrength()">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password', 'eye-icon')">
+                                    <i class="fas fa-eye" id="eye-icon"></i>
+                                </button>
+                            </div>
+                            <div id="strength-bar" class="mt-2">
+                                <div class="progress" style="height: 5px;">
+                                    <div id="strength-progress" class="progress-bar" style="width: 0%;"></div>
+                                </div>
+                                <small id="strength-text" class="text-muted">Strength: </small>
+                            </div>
+                            <small class="text-muted">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirm_password" class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirm_password', 'eye-icon2')">
+                                    <i class="fas fa-eye" id="eye-icon2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-user-check me-2"></i>Register
+                            </button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-3">
+                        <span>Already have an account?</span>
+                        <a href="{{ url_for('login') }}" class="text-primary">Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function togglePassword(fieldId, iconId) {
+    var field = document.getElementById(fieldId);
+    var icon = document.getElementById(iconId);
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+function checkStrength() {
+    var password = document.getElementById('password').value;
+    var score = 0;
+    if (password.length >= 8) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[@$!%*?&]/.test(password)) score++;
+
+    var progress = document.getElementById('strength-progress');
+    var text = document.getElementById('strength-text');
+
+    if (score <= 2) {
+        progress.style.width = '25%';
+        progress.className = 'progress-bar bg-danger';
+        text.textContent = 'Strength: Weak';
+        text.className = 'text-danger';
+    } else if (score <= 4) {
+        progress.style.width = '60%';
+        progress.className = 'progress-bar bg-warning';
+        text.textContent = 'Strength: Medium';
+        text.className = 'text-warning';
+    } else {
+        progress.style.width = '100%';
+        progress.className = 'progress-bar bg-success';
+        text.textContent = 'Strength: Strong';
+        text.className = 'text-success';
+    }
+}
+</script>
+{% endblock %}
